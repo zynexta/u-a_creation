@@ -9,7 +9,7 @@ import { fromMinorUnits } from '../utils/precision.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DEFAULT_PUBLIC_ORIGIN = 'https://u-a-e-commerce.vercel.app';
+const DEFAULT_PUBLIC_ORIGIN = 'https://uacreationsbyangelrose.in';
 const TEMPLATE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let cachedTemplateHtml = '';

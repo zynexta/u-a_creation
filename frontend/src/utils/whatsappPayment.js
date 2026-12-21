@@ -7,7 +7,7 @@ export function getWhatsAppNumber(liveSettings, fallbackNumber = '') {
   return digits;
 }
 
-const DEFAULT_PUBLIC_ORIGIN = 'https://u-a-e-commerce.vercel.app';
+const DEFAULT_PUBLIC_ORIGIN = 'https://uacreationsbyangelrose.in';
 
 export function getPublicSiteOrigin() {
   const envOrigin = String(import.meta.env.VITE_PUBLIC_SITE_URL || '')

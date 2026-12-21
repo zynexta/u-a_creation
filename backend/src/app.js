@@ -23,6 +23,8 @@ export function createApp() {
   const allowedOrigins = [
     env.clientUrl,
     env.adminUrl,
+    'https://uacreationsbyangelrose.in',
+    'https://www.uacreationsbyangelrose.in',
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
