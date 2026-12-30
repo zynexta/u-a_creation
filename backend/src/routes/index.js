@@ -183,8 +183,8 @@ router.patch('/categories/:id', requireAuth, requireAdmin, validate(categorySche
 router.delete('/categories/:id', requireAuth, requireAdmin, deleteCategory);
 
 // --- Products & Media ---
-router.get('/products', edgeCache(60, 300), optionalAuth, listProducts);
-router.get('/products/:slug', edgeCache(60, 300), optionalAuth, getProductBySlug);
+router.get('/products', optionalAuth, listProducts);
+router.get('/products/:slug', optionalAuth, getProductBySlug);
 router.get('/share/product/:slug', shareProductOgPage);
 router.post('/products', requireAuth, requireAdmin, validate(productSchema), createProduct);
 router.patch('/products/:id', requireAuth, requireAdmin, validate(productSchema.partial()), updateProduct);

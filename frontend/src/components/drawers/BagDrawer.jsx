@@ -141,7 +141,7 @@ export default function BagDrawer() {
                   Explore our curated fabrics, delicate laces, linings, and tailoring finishes.
                 </p>
                 <Link
-                  to="/collections/fabrics"
+                  to="/collections/all"
                   onClick={() => setIsBagOpen(false)}
                   className="px-6 py-3 bg-[#292622] text-[#FCFAF7] text-xs uppercase tracking-[0.18em] hover:bg-[#651728] transition-colors"
                 >

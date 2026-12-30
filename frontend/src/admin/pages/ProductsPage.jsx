@@ -15,6 +15,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { invalidateApiCache } from '../../services/api';
 import { useToast } from '../context/ToastContext';
 
 const DECIMAL_UNITS = ['meter', 'gram', 'kilogram'];
@@ -85,6 +86,8 @@ export default function ProductsPage() {
       return api.post('/products', payload);
     },
     onSuccess: () => {
+      invalidateApiCache('/products');
+      invalidateApiCache('__home_new_arrivals__');
       qc.invalidateQueries({ queryKey: ['admin-products'] });
       addToast(editingId ? 'Product updated' : 'Product created');
       setModalOpen(false);
@@ -99,6 +102,8 @@ export default function ProductsPage() {
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(`/products/${id}`),
     onSuccess: () => {
+      invalidateApiCache('/products');
+      invalidateApiCache('__home_new_arrivals__');
       qc.invalidateQueries({ queryKey: ['admin-products'] });
       addToast('Product deleted');
     },

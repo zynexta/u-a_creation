@@ -507,7 +507,7 @@ export default function CheckoutPage() {
       <main className="max-w-2xl mx-auto px-4 py-24 text-center space-y-4">
         <h1 className="font-serif text-4xl text-[#282521]">Your Bag is Empty</h1>
         <Link
-          to="/collections/fabrics"
+          to="/collections/all"
           className="inline-block px-7 py-3.5 bg-[#282521] text-[#F8F5EF] text-xs uppercase tracking-[0.18em]"
         >
           Explore Collections

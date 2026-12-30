@@ -29,7 +29,7 @@ const DEFAULT_HERO_BANNERS = [
     description:
       'Discover premium fabrics, intricate laces and carefully curated accessories for your next creation.',
     ctaLabel: 'Explore Collections',
-    ctaLink: '/collections/fabrics',
+    ctaLink: '/collections/all',
     secondaryCtaLabel: '',
     secondaryCtaLink: '',
     desktopImage: { url: '/images/hero-silk.jpg', publicId: '' },

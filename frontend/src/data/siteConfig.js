@@ -41,7 +41,7 @@ export const siteConfig = {
       description:
         'Discover premium fabrics, intricate laces and carefully curated accessories for your next creation.',
       ctaLabel: 'Explore Collections',
-      ctaLink: '/collections/fabrics',
+      ctaLink: '/collections/all',
       image: '/images/hero-silk.jpg',
       mobileImage: '/images/hero-silk.jpg',
       desktopPosition: 'object-center',

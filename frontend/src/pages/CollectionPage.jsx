@@ -70,13 +70,11 @@ export default function CollectionPage() {
     if (cached?.products) {
       setApiProducts(cached.products);
       setLoading(false);
-      return () => {
-        active = false;
-      };
+    } else {
+      setLoading(true);
     }
 
-    setLoading(true);
-    cachedApiRequest(productsEndpoint)
+    cachedApiRequest(productsEndpoint, { force: true })
       .then((d) => {
         if (active && d?.products) setApiProducts(d.products);
       })
@@ -291,7 +289,9 @@ export default function CollectionPage() {
             Home
           </Link>
           <span>/</span>
-          <span className="text-[#282521]">{categoryObj ? categoryObj.name : 'All Collections'}</span>
+          <span className="text-[#282521]">
+            {isNewArrivals ? 'New Arrivals' : categoryObj ? categoryObj.name : 'All Collections'}
+          </span>
           {selectedSubcategory && (
             <>
               <span>/</span>
@@ -305,13 +305,17 @@ export default function CollectionPage() {
             <h1 className="font-serif text-3xl sm:text-4xl text-[#282521] font-normal mb-1.5">
               {selectedSubcategory
                 ? selectedSubName
+                : isNewArrivals
+                ? 'New Arrivals'
                 : categoryObj
                 ? categoryObj.name
                 : 'All Collections'}
             </h1>
             <p className="text-xs sm:text-sm text-[#282521]/75 leading-relaxed">
-              {categoryObj?.description ||
-                'Explore our complete curated library of fine fabrics, laces, linings, and tailoring accessories.'}
+              {isNewArrivals
+                ? 'Explore our latest curated fabrics, delicate laces, linings, and tailoring essentials.'
+                : categoryObj?.description ||
+                  'Explore our complete curated library of fine fabrics, laces, linings, and tailoring accessories.'}
             </p>
           </div>
           <p className="text-xs uppercase tracking-[0.18em] text-[#282521]/60 shrink-0">

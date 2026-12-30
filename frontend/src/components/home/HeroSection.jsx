@@ -52,6 +52,17 @@ export default function HeroSection() {
           /charity/i.test(b.eyebrow || '') ||
           (idx === 2 && activeBanners.length === 3 && /foundations of fine tailoring/i.test(b.heading || ''));
 
+        const isNewArrivalCta = /new arrival/i.test(b.ctaLabel || '');
+        const resolvedCtaLink =
+          isNewArrivalCta && (!b.ctaLink || b.ctaLink === '/collections/all')
+            ? '/collections/new-arrivals'
+            : b.ctaLink || '/collections/all';
+        const isSecondaryNewArrival = /new arrival/i.test(b.secondaryCtaLabel || '');
+        const resolvedSecondaryCtaLink =
+          isSecondaryNewArrival && (!b.secondaryCtaLink || b.secondaryCtaLink === '/collections/all')
+            ? '/collections/new-arrivals'
+            : b.secondaryCtaLink || '';
+
         return {
           id: b._id || b.title || `banner-${idx}`,
           eyebrow: b.eyebrow || '',
@@ -60,9 +71,9 @@ export default function HeroSection() {
           subheading: b.subheading || '',
           description: b.description || '',
           ctaLabel: b.ctaLabel || 'Explore Collections',
-          ctaLink: b.ctaLink || '/collections/all',
+          ctaLink: resolvedCtaLink,
           secondaryCtaLabel: b.secondaryCtaLabel || '',
-          secondaryCtaLink: b.secondaryCtaLink || '',
+          secondaryCtaLink: resolvedSecondaryCtaLink,
           image: b.desktopImage?.url || '/images/hero-silk.jpg',
           mobileImage: b.mobileImage?.url || b.desktopImage?.url || '/images/hero-silk.jpg',
           desktopPosition: b.desktopPosition || 'object-center',

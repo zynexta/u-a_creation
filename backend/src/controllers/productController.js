@@ -73,6 +73,7 @@ async function resolveCategoryBySlug(rawSlug) {
 }
 
 export const listProducts = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const {
     category,
     subcategory,
@@ -184,6 +185,7 @@ export const listProducts = asyncHandler(async (req, res) => {
 });
 
 export const getProductBySlug = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const rawKey = String(req.params.slug || '').trim();
   const query = mongoose.Types.ObjectId.isValid(rawKey)
     ? { $or: [{ slug: rawKey.toLowerCase() }, { _id: rawKey }] }

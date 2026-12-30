@@ -13,16 +13,13 @@ export default function NewArrivalsSection() {
 
   useEffect(() => {
     let active = true;
-    const cached = getCachedData(HOME_NEW_ARRIVALS_CACHE_KEY);
+    const cached = getCachedData(HOME_NEW_ARRALS_CACHE_KEY);
     if (cached) {
       setItems(cached);
       setLoading(false);
-      return () => {
-        active = false;
-      };
     }
 
-    cachedApiRequest('/products?newArrival=true&limit=4')
+    cachedApiRequest('/products?newArrival=true&limit=4', { force: true })
       .then(async (data) => {
         if (!active) return;
         if (data?.products?.length > 0) {
@@ -31,7 +28,7 @@ export default function NewArrivalsSection() {
           setItems(list);
           return;
         }
-        const latest = await cachedApiRequest('/products?limit=4');
+        const latest = await cachedApiRequest('/products?limit=4', { force: true });
         if (active) {
           const list = (latest?.products || []).slice(0, 4);
           setCachedData(HOME_NEW_ARRIVALS_CACHE_KEY, list);
@@ -101,7 +98,7 @@ export default function NewArrivalsSection() {
         {/* Centered Rich Burgundy CTA */}
         <div className="mt-10 sm:mt-12 flex justify-center">
           <Link
-            to="/collections/all"
+            to="/collections/new-arrivals"
             className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#651728] hover:bg-[#48101D] text-[#FCFAF7] text-xs sm:text-[13px] uppercase tracking-[0.16em] font-medium px-8 py-3.5 shadow-[0_8px_22px_rgba(101,23,40,0.22)] transition-all duration-200 active:scale-[0.98]"
           >
             <span>View All New Arrivals</span>
