@@ -21,6 +21,7 @@ const DECIMAL_UNITS = ['meter', 'gram', 'kilogram'];
 
 const INITIAL_FORM = {
   images: [],
+  variantOptionLabel: 'Colors',
   colorVariants: [],
   name: '',
   sku: '',
@@ -310,6 +311,7 @@ export default function ProductsPage() {
     const selectedCategoryId = p.subcategory?._id || p.subcategory || p.mainCategory?._id || p.mainCategory || '';
     setForm({
       images: normalizedMainImages,
+      variantOptionLabel: p.variantOptionLabel || 'Colors',
       colorVariants: normalizedColorVariants,
       name: p.name || '',
       sku: p.sku || '',
@@ -449,6 +451,7 @@ export default function ProductsPage() {
 
     saveMutation.mutate({
       images: finalImages,
+      variantOptionLabel: (form.variantOptionLabel || 'Colors').trim() || 'Colors',
       colorVariants: sanitizedColorVariants,
       ...(sanitizedColorVariants[0]
         ? { color: sanitizedColorVariants[0].name, colorHex: sanitizedColorVariants[0].hex }
@@ -971,15 +974,53 @@ export default function ProductsPage() {
                         ...prev,
                         colorVariants: [
                           ...(prev.colorVariants || []),
-                          { name: '', hex: '#651728', sku: '', price: '', images: [] },
+                          {
+                            name: '',
+                            hex: '#651728',
+                            sku: '',
+                            price: prev.regularPrice !== '' ? String(prev.regularPrice) : '',
+                            images: [],
+                          },
                         ],
                       }))
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#282521] text-[#F8F5EF] text-[10px] uppercase tracking-[0.14em] hover:bg-[#651728] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add Color</span>
+                    <span>Add Option</span>
                   </button>
+                </div>
+
+                {/* Customizable Display Label: "Available [Label]" */}
+                <div className="bg-white border border-[#282521]/12 p-3 flex flex-wrap items-center gap-2.5">
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#282521]/65 font-semibold">
+                    Display Heading:
+                  </span>
+                  <div className="inline-flex items-center border border-[#282521]/20 bg-[#F8F5EF]">
+                    <span className="px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-[#282521]/75 font-semibold border-r border-[#282521]/15 select-none">
+                      Available
+                    </span>
+                    <input
+                      type="text"
+                      list="variant-label-presets"
+                      value={form.variantOptionLabel}
+                      onChange={(e) => setForm({ ...form, variantOptionLabel: e.target.value })}
+                      placeholder="Colors / Patterns / Designs"
+                      className="px-3 py-1.5 bg-white text-xs text-[#282521] w-44 focus:outline-none"
+                    />
+                    <datalist id="variant-label-presets">
+                      <option value="Colors" />
+                      <option value="Patterns" />
+                      <option value="Designs" />
+                      <option value="Shades" />
+                      <option value="Sizes" />
+                      <option value="Styles" />
+                      <option value="Types" />
+                    </datalist>
+                  </div>
+                  <span className="text-[11px] text-[#282521]/55">
+                    Shows as &ldquo;AVAILABLE {(form.variantOptionLabel || 'COLORS').toUpperCase()} ({(form.colorVariants || []).length})&rdquo; on product page
+                  </span>
                 </div>
 
                 {(form.colorVariants || []).map((cv, vIdx) => (
@@ -1002,7 +1043,7 @@ export default function ProductsPage() {
                         className="flex-1 min-w-[140px] px-3 py-2 border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
                       />
                       <input
-                        placeholder="Color SKU (Optional)"
+                        placeholder={form.sku ? `Default: ${form.sku}` : 'Option SKU (Optional)'}
                         value={cv.sku || ''}
                         onChange={(e) => {
                           const val = e.target.value.toUpperCase();
@@ -1012,13 +1053,13 @@ export default function ProductsPage() {
                             return { ...prev, colorVariants: next };
                           });
                         }}
-                        className="w-[150px] px-3 py-2 border border-[#282521]/20 uppercase font-mono text-[11px] focus:outline-none focus:border-[#AD9065]"
+                        className="w-[160px] px-3 py-2 border border-[#282521]/20 uppercase font-mono text-[11px] focus:outline-none focus:border-[#AD9065]"
                       />
                       <input
                         type="number"
                         min="0"
                         step="0.01"
-                        placeholder="Price ₹ (Optional)"
+                        placeholder={form.regularPrice ? `Default: ₹${form.regularPrice}` : 'Price ₹ (Optional)'}
                         value={cv.price ?? ''}
                         onChange={(e) => {
                           const val = e.target.value;

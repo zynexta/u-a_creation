@@ -41,6 +41,7 @@ const productSchema = new mongoose.Schema(
     shortDescription: { type: String, default: '', trim: true, maxlength: 320 },
     description: { type: String, default: '', trim: true },
     images: { type: [productImageSchema], default: [] },
+    variantOptionLabel: { type: String, default: 'Colors', trim: true },
     colorVariants: { type: [colorVariantSchema], default: [] },
     regularPriceMinor: { type: Number, required: true, min: 0 },
     salePriceMinor: { type: Number, default: null, min: 0 },

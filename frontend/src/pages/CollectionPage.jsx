@@ -38,9 +38,14 @@ export default function CollectionPage() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const isNewArrivals = category === 'new-arrivals';
   const productsEndpoint = useMemo(() => {
     const params = new URLSearchParams();
-    if (category && category !== 'all') params.set('category', category);
+    if (isNewArrivals) {
+      params.set('newArrival', 'true');
+    } else if (category && category !== 'all') {
+      params.set('category', category);
+    }
     if (selectedSubcategory) params.set('subcategory', selectedSubcategory);
     if (searchTerm.trim()) params.set('q', searchTerm.trim());
     if (selectedColor) params.set('color', selectedColor);
@@ -94,15 +99,19 @@ export default function CollectionPage() {
     );
   }, [categoryObj, selectedSubcategory]);
 
-  const pageTitle = categoryObj
-    ? selectedSubcategory
-      ? `${selectedSubName} — ${categoryObj.name}`
-      : categoryObj.name
-    : 'All Collections';
+  const pageTitle = isNewArrivals
+    ? 'New Arrivals'
+    : categoryObj
+      ? selectedSubcategory
+        ? `${selectedSubName} — ${categoryObj.name}`
+        : categoryObj.name
+      : 'All Collections';
 
   usePageMeta(
     pageTitle,
-    categoryObj?.description || 'Browse our complete library of luxury fabrics, laces, linings, and tailoring accessories.'
+    isNewArrivals
+      ? 'Explore our latest fabrics, delicate laces, linings, and tailoring essentials.'
+      : categoryObj?.description || 'Browse our complete library of luxury fabrics, laces, linings, and tailoring accessories.'
   );
 
   const baseProducts = useMemo(() => apiProducts || [], [apiProducts]);

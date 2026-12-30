@@ -416,7 +416,7 @@ export default function ProductDetailPage() {
           {product.colors?.length > 0 && (
             <div className="pt-2 border-t border-[#282521]/10 space-y-2.5">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#282521]/70">
-                Available Colors ({product.colors.length}):{' '}
+                Available {product.variantOptionLabel || 'Colors'} ({product.colors.length}):{' '}
                 <span className="text-[#282521] font-semibold">{selectedColor?.name}</span>
               </p>
               <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1">
@@ -512,7 +512,8 @@ export default function ProductDetailPage() {
           {product.colors?.length > 0 && (
             <div>
               <p className="text-xs uppercase tracking-[0.16em] text-[#282521]/70 mb-3">
-                Color: <span className="text-[#282521] font-medium">{selectedColor?.name}</span>
+                {(product.variantOptionLabel || 'Color').replace(/s$/i, '')}:{' '}
+                <span className="text-[#282521] font-medium">{selectedColor?.name}</span>
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 {product.colors.map((c) => {

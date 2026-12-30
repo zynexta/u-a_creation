@@ -13,7 +13,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { bag, bagSubtotal, formatPrice, getUnitLabel, user, authLoading, liveSettings } = useStore();
+  const { bag, bagSubtotal, formatPrice, getUnitLabel, user, authLoading, liveSettings, refreshUser } = useStore();
 
   const buyNowItem = useMemo(() => {
     if (searchParams.get('buyNow') !== '1') return null;
@@ -44,12 +44,16 @@ export default function CheckoutPage() {
     }
   }, [authLoading, user, navigate]);
 
-  const defaultAddr = user?.addresses?.find((a) => a.isDefault) || user?.addresses?.[0];
+  const savedAddresses = user?.addresses || [];
+  const defaultAddr = savedAddresses.find((a) => a.isDefault) || savedAddresses[0] || null;
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    () => defaultAddr?._id || '__new__'
+  );
 
   const [form, setForm] = useState({
-    customerName: user?.name || '',
+    customerName: defaultAddr?.fullName || user?.name || '',
     customerEmail: user?.email || '',
-    customerPhone: user?.phone || '',
+    customerPhone: defaultAddr?.phone || user?.phone || '',
     line1: defaultAddr?.line1 || '',
     line2: defaultAddr?.line2 || '',
     landmark: defaultAddr?.landmark || '',
@@ -63,12 +67,16 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!user) return;
-    const addr = user.addresses?.find((a) => a.isDefault) || user.addresses?.[0];
+    const addrs = user.addresses || [];
+    const addr = addrs.find((a) => a.isDefault) || addrs[0];
+    if (addr?._id && selectedAddressId === '__new__' && !form.line1) {
+      setSelectedAddressId(addr._id);
+    }
     setForm((prev) => ({
       ...prev,
-      customerName: prev.customerName || user.name || '',
+      customerName: prev.customerName || addr?.fullName || user.name || '',
       customerEmail: prev.customerEmail || user.email || '',
-      customerPhone: prev.customerPhone || user.phone || addr?.phone || '',
+      customerPhone: prev.customerPhone || addr?.phone || user.phone || '',
       line1: prev.line1 || addr?.line1 || '',
       line2: prev.line2 || addr?.line2 || '',
       landmark: prev.landmark || addr?.landmark || '',
@@ -78,6 +86,37 @@ export default function CheckoutPage() {
       pincode: prev.pincode || addr?.pincode || '',
     }));
   }, [user]);
+
+  const handleSelectSavedAddress = (addrId) => {
+    setSelectedAddressId(addrId);
+    if (addrId === '__new__') {
+      setForm((prev) => ({
+        ...prev,
+        line1: '',
+        line2: '',
+        landmark: '',
+        city: '',
+        district: '',
+        state: '',
+        pincode: '',
+      }));
+      return;
+    }
+    const chosen = savedAddresses.find((a) => String(a._id) === String(addrId));
+    if (!chosen) return;
+    setForm((prev) => ({
+      ...prev,
+      customerName: chosen.fullName || prev.customerName,
+      customerPhone: chosen.phone || prev.customerPhone,
+      line1: chosen.line1 || '',
+      line2: chosen.line2 || '',
+      landmark: chosen.landmark || '',
+      city: chosen.city || '',
+      district: chosen.district || '',
+      state: chosen.state || '',
+      pincode: chosen.pincode || '',
+    }));
+  };
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -373,6 +412,32 @@ export default function CheckoutPage() {
     setError('');
     setSubmitting(true);
 
+    // Automatically save new delivery address to user's Recent Addresses
+    const norm = (v) => String(v || '').trim().toLowerCase();
+    const alreadySaved = savedAddresses.some(
+      (a) => norm(a.line1) === norm(form.line1) && norm(a.pincode) === norm(form.pincode)
+    );
+    if (!alreadySaved) {
+      apiRequest('/auth/addresses', {
+        method: 'POST',
+        body: JSON.stringify({
+          label: savedAddresses.length === 0 ? 'Primary' : 'Recent',
+          fullName: form.customerName.trim(),
+          phone: form.customerPhone.trim(),
+          line1: form.line1.trim(),
+          line2: form.line2.trim(),
+          landmark: form.landmark.trim(),
+          city: form.city.trim(),
+          district: form.district.trim(),
+          state: form.state.trim(),
+          pincode: form.pincode.trim(),
+          isDefault: savedAddresses.length === 0,
+        }),
+      })
+        .then(() => refreshUser?.())
+        .catch(() => { });
+    }
+
     // Log WhatsApp booking enquiry so Admin Dashboard & User Orders receive full item details
     const fullAddressText = [
       form.line1.trim(),
@@ -464,11 +529,42 @@ export default function CheckoutPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-6 text-xs">
+          {savedAddresses.length > 0 && (
+            <div className="bg-[#FDF9F4] border border-[#B89A68]/45 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#651728]">
+                  Recent Addresses ({savedAddresses.length})
+                </span>
+                {defaultAddr && (
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#8A6D43]">
+                    Current Primary: {defaultAddr.city} ({defaultAddr.pincode})
+                  </span>
+                )}
+              </div>
+              <select
+                aria-label="Select recent delivery address"
+                value={selectedAddressId}
+                onChange={(e) => handleSelectSavedAddress(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-white border border-[#282521]/20 text-xs text-[#282521] focus:outline-none focus:border-[#651728]"
+              >
+                {savedAddresses.map((addr, idx) => (
+                  <option key={addr._id || idx} value={addr._id || idx}>
+                    {addr.isDefault ? '★ Primary · ' : ''}
+                    {addr.fullName} — {addr.line1}, {addr.city}
+                    {addr.district ? `, ${addr.district}` : ''} ({addr.pincode})
+                  </option>
+                ))}
+                <option value="__new__">+ Enter a New Delivery Address</option>
+              </select>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block uppercase tracking-[0.16em] text-[#282521]/70 mb-1.5">Full Name</label>
               <input
                 required
+                placeholder={defaultAddr?.fullName || user?.name || 'Enter full name'}
                 value={form.customerName}
                 onChange={(e) => setForm({ ...form, customerName: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -479,6 +575,7 @@ export default function CheckoutPage() {
               <input
                 required
                 type="email"
+                placeholder={user?.email || 'Enter email'}
                 value={form.customerEmail}
                 onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -489,6 +586,7 @@ export default function CheckoutPage() {
               <input
                 required
                 type="tel"
+                placeholder={defaultAddr?.phone || user?.phone || 'Enter phone number'}
                 value={form.customerPhone}
                 onChange={(e) => setForm({ ...form, customerPhone: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -500,6 +598,7 @@ export default function CheckoutPage() {
                 required
                 inputMode="numeric"
                 autoComplete="postal-code"
+                placeholder={defaultAddr?.pincode || 'Enter pincode'}
                 value={form.pincode}
                 onChange={(e) => setForm({ ...form, pincode: e.target.value })}
                 className="w-full min-h-[44px] px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -512,6 +611,7 @@ export default function CheckoutPage() {
               <label className="block uppercase tracking-[0.16em] text-[#282521]/70 mb-1.5">House Address</label>
               <input
                 required
+                placeholder={defaultAddr?.line1 || 'House name / street address'}
                 value={form.line1}
                 onChange={(e) => setForm({ ...form, line1: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -522,7 +622,7 @@ export default function CheckoutPage() {
                 Landmark <span className="text-[#282521]/45">(Optional)</span>
               </label>
               <input
-                placeholder="Near temple, school, junction..."
+                placeholder={defaultAddr?.landmark || 'Near temple, school, junction...'}
                 value={form.landmark}
                 onChange={(e) => setForm({ ...form, landmark: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -535,6 +635,7 @@ export default function CheckoutPage() {
               <label className="block uppercase tracking-[0.16em] text-[#282521]/70 mb-1.5">City</label>
               <input
                 required
+                placeholder={defaultAddr?.city || 'Enter city'}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -544,6 +645,7 @@ export default function CheckoutPage() {
               <label className="block uppercase tracking-[0.16em] text-[#282521]/70 mb-1.5">District</label>
               <input
                 required
+                placeholder={defaultAddr?.district || 'Enter district'}
                 value={form.district}
                 onChange={(e) => setForm({ ...form, district: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"
@@ -553,6 +655,7 @@ export default function CheckoutPage() {
               <label className="block uppercase tracking-[0.16em] text-[#282521]/70 mb-1.5">State</label>
               <input
                 required
+                placeholder={defaultAddr?.state || 'Enter state'}
                 value={form.state}
                 onChange={(e) => setForm({ ...form, state: e.target.value })}
                 className="w-full px-3.5 py-3 bg-transparent border border-[#282521]/20 focus:outline-none focus:border-[#AD9065]"

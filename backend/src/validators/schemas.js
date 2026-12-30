@@ -33,7 +33,9 @@ export const addressSchema = z.object({
   phone: z.string().min(6).max(25),
   line1: z.string().min(3).max(200),
   line2: z.string().max(200).optional().default(''),
+  landmark: z.string().max(120).optional().default(''),
   city: z.string().min(2).max(80),
+  district: z.string().max(80).optional().default(''),
   state: z.string().min(2).max(80),
   pincode: z.string().min(4).max(12),
   country: z.string().max(60).optional().default('India'),
@@ -93,6 +95,7 @@ export const productSchema = z.object({
   status: z.enum(['draft', 'published', 'archived']).optional().default('published'),
   seoTitle: z.string().max(160).optional().default(''),
   seoDescription: z.string().max(320).optional().default(''),
+  variantOptionLabel: z.string().max(40).optional().default('Colors'),
   images: z
     .array(
       z.object({
@@ -111,6 +114,8 @@ export const productSchema = z.object({
       z.object({
         name: z.string().min(1).max(80),
         hex: z.string().max(20).optional().default('#F4EFE6'),
+        sku: z.string().max(60).optional().default(''),
+        price: z.number().nonnegative().nullable().optional().default(null),
         images: z
           .array(
             z.object({

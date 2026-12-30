@@ -174,12 +174,27 @@ export const updateProfile = asyncHandler(async (req, res) => {
 });
 
 export const addAddress = asyncHandler(async (req, res) => {
-  if (req.body.isDefault) {
+  const norm = (v) => String(v || '').trim().toLowerCase();
+  const duplicate = (req.user.addresses || []).find(
+    (a) => norm(a.line1) === norm(req.body.line1) && norm(a.pincode) === norm(req.body.pincode)
+  );
+  if (duplicate) {
+    if (req.body.isDefault) {
+      req.user.addresses.forEach((a) => {
+        a.isDefault = a._id.toString() === duplicate._id.toString();
+      });
+      await req.user.save();
+    }
+    return sendSuccess(res, { addresses: req.user.addresses }, 'Address already saved', 200);
+  }
+
+  const shouldBeDefault = req.body.isDefault || (req.user.addresses || []).length === 0;
+  if (shouldBeDefault) {
     req.user.addresses.forEach((a) => {
       a.isDefault = false;
     });
   }
-  req.user.addresses.push(req.body);
+  req.user.addresses.push({ ...req.body, isDefault: shouldBeDefault });
   await req.user.save();
   return sendSuccess(res, { addresses: req.user.addresses }, 'Address added', 201);
 });

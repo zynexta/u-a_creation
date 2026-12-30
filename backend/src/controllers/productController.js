@@ -243,6 +243,7 @@ export const createProduct = asyncHandler(async (req, res) => {
     shortDescription: b.shortDescription,
     description: b.description,
     images: b.images || [],
+    variantOptionLabel: (b.variantOptionLabel || 'Colors').trim() || 'Colors',
     colorVariants: sanitizedColorVariants,
     regularPriceMinor: toMinorUnits(b.regularPrice),
     salePriceMinor: b.salePrice !== null && b.salePrice !== undefined ? toMinorUnits(b.salePrice) : null,
@@ -312,6 +313,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     'status',
     'seoTitle',
     'seoDescription',
+    'variantOptionLabel',
     'images',
   ];
   directFields.forEach((f) => {

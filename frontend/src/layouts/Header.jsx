@@ -138,7 +138,7 @@ export default function Header() {
               <div className="animate-marquee flex items-center whitespace-nowrap">
                 {[0, 1].map((dup) => (
                   <div key={dup} className="flex items-center gap-8 pr-8">
-                    <Link to="/collections/all" className="font-semibold hover:opacity-80">
+                    <Link to="/collections/new-arrivals" className="font-semibold hover:opacity-80">
                       NEW ARRIVALS
                     </Link>
                     <img
@@ -156,16 +156,7 @@ export default function Header() {
                       aria-hidden="true"
                       className="h-4 w-5 object-contain brightness-0 invert opacity-85 shrink-0"
                     />
-                    <Link to="/contact" className="hover:opacity-80">
-                      {siteConfig.announcement.text}
-                    </Link>
-                    <img
-                      src="/images/logo-emblem.png"
-                      alt=""
-                      aria-hidden="true"
-                      className="h-4 w-5 object-contain brightness-0 invert opacity-85 shrink-0"
-                    />
-                    <Link to="/collections/fabrics" className="hover:opacity-80">
+                    <Link to="/collections/all" className="hover:opacity-80">
                       FRESH FABRICS, LACES &amp; BESPOKE TRIMS JUST LANDED
                     </Link>
                     <img
