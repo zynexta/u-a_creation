@@ -13,7 +13,7 @@ export default function NewArrivalsSection() {
 
   useEffect(() => {
     let active = true;
-    const cached = getCachedData(HOME_NEW_ARRALS_CACHE_KEY);
+    const cached = getCachedData(HOME_NEW_ARRIVALS_CACHE_KEY);
     if (cached) {
       setItems(cached);
       setLoading(false);
